@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>HyperOS CN → RU</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hdr">
+    <div>
+      <div class="title">HyperOS CN → RU</div>
+      <div class="sub" id="sub-meta">Universal RRO Localization</div>
+    </div>
+    <div class="badge" id="ver-badge">v1.0</div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="label">Статус локализации</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-val" id="st-locale">—</div>
+          <div class="stat-key">Локаль системы</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="st-overlays">—</div>
+          <div class="stat-key">Активных RRO</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btn-ru" type="button">Русский (ru-RU)</button>
+        <button class="btn" id="btn-en" type="button">English (en-US)</button>
+        <button class="btn" id="btn-enable" type="button">Активировать RRO</button>
+        <button class="btn danger" id="btn-reboot" type="button">Перезагрузка</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-head">
+        <div class="card-title">RRO-оверлеи</div>
+        <span class="pill" id="ovr-count">0</span>
+      </div>
+      <input id="search" class="search" type="search" placeholder="Поиск по пакету (settings, systemui, security…)">
+      <div id="ovr-list" class="ovr-list"></div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

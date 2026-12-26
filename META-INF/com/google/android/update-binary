@@ -1,0 +1,16 @@
+#!/sbin/sh
+#################
+# Initialization
+#################
+umask 022
+echo "$2" > /proc/self/fd/"$2" 2>/dev/null || true
+OUTFD=$2
+ZIPFILE=$3
+
+mount /data 2>/dev/null
+
+[ -f /data/adb/magisk/util_functions.sh ] && . /data/adb/magisk/util_functions.sh
+[ -f /data/adb/ksu/bin/busybox ] && export PATH="/data/adb/ksu/bin:$PATH"
+
+install_module
+exit 0

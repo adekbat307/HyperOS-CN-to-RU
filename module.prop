@@ -1,0 +1,6 @@
+id=hyperos_cn_to_ru
+name=HyperOS CN to RU (Universal RRO)
+version=v1.0
+versionCode=100
+author=Community (XML base: Xiaomi.eu)
+description=Universal Russian RRO localization for Xiaomi/Redmi/POCO HyperOS 2/3/4 China ROMs (72 system & app overlays, printf-validated, non-destructive, WebUI included).

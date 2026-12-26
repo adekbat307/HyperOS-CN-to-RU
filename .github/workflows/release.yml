@@ -1,0 +1,72 @@
+name: Build & Publish Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0)'
+        required: true
+        default: 'v1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release version
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "zip=HyperOS-CN-to-RU-${TAG}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Package flashable KernelSU / APatch / Magisk ZIP
+        run: |
+          zip -r -9 "${{ steps.ver.outputs.zip }}" . \
+            -x ".git/*" ".github/*" "assets/*" ".gitignore" "*.zip"
+          unzip -t "${{ steps.ver.outputs.zip }}" | tail -n 3
+          ls -lh "${{ steps.ver.outputs.zip }}"
+
+      - name: Prepare release notes
+        run: |
+          cat <<'EOF' > release_notes.md
+          ## HyperOS CN → RU ${{ steps.ver.outputs.tag }} (Universal RRO)
+
+          Универсальный **KernelSU / APatch / Magisk** модуль полной русификации китайских прошивок **Xiaomi / Redmi / POCO HyperOS 2 / 3 / 4 (CN ROM)** (Android 12–17).
+
+          ### Что внутри
+          - **72 подписанных RRO-оверлея** (`/system/product/overlay/*.apk`): **77 070** строк, **2 807** плюралов, **1 016** текстовых массивов.
+          - Не изменяет системные APK — безопасно работает на любых моделях Xiaomi / Redmi / POCO без адаптации под конкретное устройство.
+          - **Автовалидация `printf`-плейсхолдеров** против системных APK HyperOS 4 CN (отсеяно 215 несовпадающих форматных строк для защиты от Force Close).
+          - Встроенный **KernelSU / APatch WebUI** (переключение `ru-RU` / `en-US` / `zh-CN`, статус всех оверлеев, перезагрузка).
+          - Работает с первой перезагрузки и полностью откатывается при удалении.
+
+          ### Установка
+          1. Скачайте `${{ steps.ver.outputs.zip }}` ниже.
+          2. Установите через **KernelSU / APatch / Magisk → Модули → Установить из хранилища**.
+          3. Перезагрузите устройство.
+
+          ### Credits
+          - База русских XML-переводов: [Xiaomi.eu (`ingbrzy/HyperOS-XML-1.0-RUSSIAN`)](https://github.com/ingbrzy/HyperOS-XML-1.0-RUSSIAN) + дополнения для HyperOS 4 CN.
+          EOF
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: HyperOS CN → RU ${{ steps.ver.outputs.tag }}
+          body_path: release_notes.md
+          files: ${{ steps.ver.outputs.zip }}
+          make_latest: true
